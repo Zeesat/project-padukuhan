@@ -12,3 +12,5 @@ Route::get('/about', function () {
         'email' => 'ale@gmail.com'
     ]);
 });
+
+Route::get('/boom', [MencobaController::class, 'boomesport']);
