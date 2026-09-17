@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('praktikum_laravel', function (Blueprint $table) {
+        Schema::create('praktikumlaravel', function (Blueprint $table) {
             $table->increments("id_buku");
             $table->integer("jumlah_halaman");
             $table->integer("jumlah_pembaca");
@@ -24,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('praktikum_laravel');
+        Schema::dropIfExists('praktikumlaravel');
     }
 };
