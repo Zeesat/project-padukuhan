@@ -14,12 +14,12 @@ Route::get('/about', function () {
     ]);
 });
 
-Route::get('/boom', [MencobaController::class, 'boomesport']);
+Route::get('/profil', [MencobaController::class, 'profil']);
 
-Route::get('/prx', [MencobaController::class, 'prxesport']);
+Route::get('/kegiatan', [MencobaController::class, 'kegiatan']);
 
-Route::get('/fnatic', [MencobaController::class, 'fnaticesport']);
+Route::get('/struktur', [MencobaController::class, 'struktur']);
 
-Route::get('/fpx', [MencobaController::class, 'fpxesport']);
+Route::get('/warga', [MencobaController::class, 'warga']);
 
 Route::get('/', [MencobaController::class, 'beranda']);

@@ -7,10 +7,10 @@
           minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="stylesheet" href="css/style.css">
-    <title>Boom</title>
+    <title>Profil Padukuhan</title>
 </head>
 <body>
-    <h1>Halaman Boom</h1>
+    <h1>Halaman Profil Padukuhan</h1>
     <script src="js/script.js"></script>
 </body>
 </html>

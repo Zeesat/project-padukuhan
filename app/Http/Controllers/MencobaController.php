@@ -6,20 +6,20 @@ use Illuminate\Http\Request;
 
 class MencobaController extends Controller
 {
-    public function boomesport() {
-        return view('boom');
+    public function profil() {
+        return view('profil');
     }
 
-    public function prxesport() {
-        return view('prx');
+    public function kegiatan() {
+        return view('kegiatan');
     }
 
-    public function fnaticesport() {
-        return view('fnatic');
+    public function struktur() {
+        return view('struktur');
     }
 
-    public function fpxesport() {
-        return view('fpx');
+    public function warga() {
+        return view('warga');
     }
 
     public function beranda() {
