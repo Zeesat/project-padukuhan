@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MencobaController;
+use App\Http\Controllers\ArticleController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -23,3 +24,5 @@ Route::get('/struktur', [MencobaController::class, 'struktur']);
 Route::get('/warga', [MencobaController::class, 'warga']);
 
 Route::get('/', [MencobaController::class, 'beranda']);
+
+Route::get('/article', [ArticleController::class, 'index']);

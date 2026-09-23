@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('author');
             $table->text('content');
             $table->dateTime('date_published');
+            $table->timestamps();
         });
     }
 
