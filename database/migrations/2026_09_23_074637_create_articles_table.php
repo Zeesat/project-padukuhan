@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('author');
             $table->text('content');
             $table->dateTime('date_published');
+            $table->integer('jumlah_dibaca')->default(0);
             $table->timestamps();
         });
     }

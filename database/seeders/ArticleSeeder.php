@@ -13,12 +13,21 @@ class ArticleSeeder extends Seeder
      */
     public function run(): void
     {
-        for ($i = 0; $i < 10; $i++) {
+        $penulis_list = [
+            'Budi Santoso',
+            'Siti Aminah',
+            'Rahmat Hidayat',
+            'Dewi Lestari',
+            'Eko Prasetyo'
+        ];
+
+        for ($i = 0; $i < 20; $i++) {
             Article::create([
                 'title' => fake()->sentence(6),
-                'author' => fake()->name(),
-                'date_published' => fake()->dateTime(), 
+                'author' => fake()->randomElement($penulis_list),
+                'date_published' => fake()->dateTimeBetween('-1 year', 'now'), 
                 'content' => fake()->paragraphs(3, true),
+                'jumlah_dibaca' => fake()->numberBetween(25, 1250),
             ]);
         }
     }
