@@ -161,6 +161,8 @@
     </style>
 </head>
 <body>
+    <a href="{{ route('article.create') }}" class="btn btn-primary float-end">Tambah Artikel</a>
+
     <div class="container">
         <h1>Daftar Artikel Padukuhan</h1>
 

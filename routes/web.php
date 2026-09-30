@@ -26,3 +26,7 @@ Route::get('/warga', [MencobaController::class, 'warga']);
 Route::get('/', [MencobaController::class, 'beranda']);
 
 Route::get('/article', [ArticleController::class, 'index']);
+
+Route::get('/article/create', [ArticleController::class, 'create'])->name('article.create');
+
+Route::post('/article', [ArticleController::class, 'store'])->name('article.store');

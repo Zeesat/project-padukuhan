@@ -42,4 +42,21 @@ class ArticleController extends Controller
             'dibaca_terendah'
         ));
     }
+
+    public function create(Request $request)
+    {
+        return view('article.create');
+    }
+
+    public function store(Request $request)
+    {
+        $article = new Article();
+        $article->title = $request->title;
+        $article->author = $request->author;
+        $article->content = $request->content;
+        $article->date_published = $request->date_published ?? now();
+        $article->save();
+
+        return redirect('/article');
+    }
 }
