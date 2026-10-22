@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MencobaController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\MencobaController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -11,7 +11,7 @@ Route::get('/', function () {
 Route::get('/about', function () {
     return view('about', [
         'name' => 'Ale',
-        'email' => 'ale@gmail.com'
+        'email' => 'ale@gmail.com',
     ]);
 });
 
@@ -25,8 +25,16 @@ Route::get('/warga', [MencobaController::class, 'warga']);
 
 Route::get('/', [MencobaController::class, 'beranda']);
 
-Route::get('/article', [ArticleController::class, 'index']);
+Route::get('/article', [ArticleController::class, 'index'])->name('article.index');
 
 Route::get('/article/create', [ArticleController::class, 'create'])->name('article.create');
 
+Route::get('/article/search', [ArticleController::class, 'search'])->name('article.search');
+
+Route::get('/article/{article}/edit', [ArticleController::class, 'edit'])->name('article.edit');
+
+Route::put('/article/{article}', [ArticleController::class, 'update'])->name('article.update');
+
 Route::post('/article', [ArticleController::class, 'store'])->name('article.store');
+
+Route::delete('/article/{article}', [ArticleController::class, 'destroy'])->name('article.destroy');

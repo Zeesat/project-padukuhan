@@ -1,15 +1,13 @@
-@extends('layouts.main')
+@extends('layouts.article')
+
+@section('title', 'Tambah Artikel Padukuhan')
 
 @section('content')
-    <div class="container">
-        <h4> Tambah Article </h4>
-        <form method="post" action="{{ route('article.store') }}">
+    <h1>Tambah Artikel Padukuhan</h1>
+    <div class="article-card">
+        <form method="POST" action="{{ route('article.store') }}" novalidate>
             @csrf
-            <div>Judul <input type="text" name="title"></div>
-            <div>Penulis <input type="text" name="author"></div>
-            <div>Content <textarea name="content"></textarea></div>
-            <button type="submit">Simpan</button>
-            <a href="{{'/article'}}">Kembali</a>
+            @include('article.partials.form')
         </form>
     </div>
 @endsection

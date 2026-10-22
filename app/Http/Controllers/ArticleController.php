@@ -2,61 +2,84 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\ArticleRequest;
+use App\Http\Requests\ArticleSearchRequest;
 use App\Models\Article;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
-    public function index(Request $request)
+    public function index(ArticleSearchRequest $request): View
     {
+        return $this->listing($request, 'article.index');
+    }
+
+    public function search(ArticleSearchRequest $request): View
+    {
+        return $this->listing($request, 'article.search');
+    }
+
+    private function listing(ArticleSearchRequest $request, string $view): View
+    {
+        $filters = $request->validated();
+        $search = $filters['search'] ?? '';
+        $author = $filters['author'] ?? '';
         $query = Article::query();
 
-        // SOAL 5: Pencarian berdasarkan judul
-        if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+        if ($search !== '') {
+            $query->where(function ($query) use ($search): void {
+                $query->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('author', 'like', '%'.$search.'%');
+            });
         }
 
-        // SOAL 3: Filter berdasarkan penulis
-        if ($request->filled('author') && $request->author !== 'Semua Penulis') {
-            $query->where('author', $request->author);
+        if ($author !== '' && $author !== 'Semua Penulis') {
+            $query->where('author', $author);
         }
 
-        // SOAL 2: Tampilkan 5 data terbaru
-        $data_article = $query->orderBy('date_published', 'desc')->take(5)->get();
-
-        // Daftar penulis unik untuk pilihan dropdown filter
-        $penulis_list = Article::select('author')->distinct()->pluck('author');
-
-        // SOAL 4: Statistik data
+        $data_article = $query->orderByDesc('date_published')->orderByDesc('id_article')
+            ->paginate(5)->withQueryString();
+        $penulis_list = Article::select('author')->distinct()->orderBy('author')->pluck('author');
         $total_buku = Article::count();
         $total_dibaca = Article::sum('jumlah_dibaca');
         $dibaca_tertinggi = Article::max('jumlah_dibaca') ?? 0;
         $dibaca_terendah = Article::min('jumlah_dibaca') ?? 0;
 
-        return view('article.index', compact(
-            'data_article',
-            'penulis_list',
-            'total_buku',
-            'total_dibaca',
-            'dibaca_tertinggi',
-            'dibaca_terendah'
+        return view($view, compact(
+            'data_article', 'penulis_list', 'total_buku', 'total_dibaca',
+            'dibaca_tertinggi', 'dibaca_terendah', 'search', 'author'
         ));
     }
 
-    public function create(Request $request)
+    public function create(): View
     {
         return view('article.create');
     }
 
-    public function store(Request $request)
+    public function store(ArticleRequest $request): RedirectResponse
     {
-        $article = new Article();
-        $article->title = $request->title;
-        $article->author = $request->author;
-        $article->content = $request->content;
-        $article->date_published = $request->date_published ?? now();
-        $article->save();
+        Article::create($request->validated());
 
-        return redirect('/article');
+        return to_route('article.index')->with('pesan', 'Artikel berhasil ditambahkan.');
+    }
+
+    public function edit(Article $article): View
+    {
+        return view('article.edit', compact('article'));
+    }
+
+    public function update(ArticleRequest $request, Article $article): RedirectResponse
+    {
+        $article->update($request->validated());
+
+        return to_route('article.index')->with('pesan', 'Artikel berhasil diperbarui.');
+    }
+
+    public function destroy(Article $article): RedirectResponse
+    {
+        $article->delete();
+
+        return to_route('article.index')->with('pesan', 'Artikel berhasil dihapus.');
     }
 }

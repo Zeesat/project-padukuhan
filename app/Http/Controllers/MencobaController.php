@@ -2,28 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 class MencobaController extends Controller
 {
-    public function profil() {
+    public function profil()
+    {
         return view('profil');
     }
 
-    public function kegiatan() {
+    public function kegiatan()
+    {
         return view('kegiatan');
     }
 
-    public function struktur() {
+    public function struktur()
+    {
         return view('struktur');
     }
 
-    public function warga() {
+    public function warga()
+    {
         return view('warga');
     }
 
-    public function beranda() {
-        return view('layouts/home');
+    public function beranda()
+    {
+        return view('welcome');
     }
-
 }
