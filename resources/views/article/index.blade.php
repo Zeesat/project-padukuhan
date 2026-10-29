@@ -6,7 +6,11 @@
 
         <div class="header-section">
             <h1>Daftar Artikel Padukuhan</h1>
-            <a href="{{ route('article.create') }}" class="btn-create">+ Tambah Artikel</a>
+            @auth
+                <a href="{{ route('article.create') }}" class="btn-create">+ Tambah Artikel</a>
+            @else
+                <a href="{{ route('login') }}" class="btn-edit">Masuk untuk mengelola</a>
+            @endauth
         </div>
 
         @include('article.partials.errors')
@@ -63,6 +67,7 @@
                     <p class="article-content">
                         {{ $article->content }}
                     </p>
+                    @auth
                     <div class="article-actions">
                         <a href="{{ route('article.edit', $article) }}" class="btn-edit">Ubah</a>
                         <form action="{{ route('article.destroy', $article->id_article) }}" method="POST" style="margin: 0;">
@@ -71,6 +76,7 @@
                             <button onclick="return confirm('Hapus artikel ini? Tindakan ini tidak dapat dibatalkan.')" type="submit" class="btn-delete">Hapus</button>
                         </form>
                     </div>
+                    @endauth
                 </div>
             @endforeach
         @endif

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('welcome');
 
 Route::get('/about', function () {
     return view('about', [
@@ -23,18 +23,20 @@ Route::get('/struktur', [MencobaController::class, 'struktur']);
 
 Route::get('/warga', [MencobaController::class, 'warga']);
 
-Route::get('/', [MencobaController::class, 'beranda']);
+Route::view('/home', 'home')->middleware('auth')->name('home');
 
 Route::get('/article', [ArticleController::class, 'index'])->name('article.index');
 
-Route::get('/article/create', [ArticleController::class, 'create'])->name('article.create');
-
 Route::get('/article/search', [ArticleController::class, 'search'])->name('article.search');
 
-Route::get('/article/{article}/edit', [ArticleController::class, 'edit'])->name('article.edit');
+Route::middleware('auth')->group(function (): void {
+    Route::get('/article/create', [ArticleController::class, 'create'])->name('article.create');
 
-Route::put('/article/{article}', [ArticleController::class, 'update'])->name('article.update');
+    Route::get('/article/{article}/edit', [ArticleController::class, 'edit'])->name('article.edit');
 
-Route::post('/article', [ArticleController::class, 'store'])->name('article.store');
+    Route::put('/article/{article}', [ArticleController::class, 'update'])->name('article.update');
 
-Route::delete('/article/{article}', [ArticleController::class, 'destroy'])->name('article.destroy');
+    Route::post('/article', [ArticleController::class, 'store'])->name('article.store');
+
+    Route::delete('/article/{article}', [ArticleController::class, 'destroy'])->name('article.destroy');
+});
