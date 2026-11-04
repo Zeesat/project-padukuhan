@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\MencobaController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,7 +18,7 @@ Route::get('/about', function () {
 
 Route::get('/profil', [MencobaController::class, 'profil']);
 
-Route::get('/kegiatan', [MencobaController::class, 'kegiatan']);
+Route::resource('kegiatan', KegiatanController::class)->middleware('auth');
 
 Route::get('/struktur', [MencobaController::class, 'struktur']);
 
