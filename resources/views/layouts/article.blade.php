@@ -14,6 +14,9 @@
         @if (session('pesan'))
             <div class="notice notice-success" role="status">{{ session('pesan') }}</div>
         @endif
+        @if (session('success'))
+            <div class="notice notice-success" role="status">{{ session('success') }}</div>
+        @endif
         @yield('content')
     </main>
 </body>
