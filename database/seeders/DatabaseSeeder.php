@@ -41,5 +41,14 @@ class DatabaseSeeder extends Seeder
                 'level' => 'user',
             ]
         );
+
+        User::firstOrCreate(
+            ['email' => 'bagas@gmail.com'],
+            [
+                'name' => 'Bagas Pratama',
+                'password' => bcrypt('password123'),
+                'level' => 'user',
+            ]
+        );
     }
 }

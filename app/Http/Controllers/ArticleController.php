@@ -20,6 +20,14 @@ class ArticleController extends Controller
         return $this->listing($request, 'article.search');
     }
 
+    public function show(string $slug): View
+    {
+        $article = Article::query()->where('artikel_seo', $slug)->firstOrFail();
+        $article->increment('jumlah_dibaca');
+
+        return view('article.show', compact('article'));
+    }
+
     private function listing(ArticleSearchRequest $request, string $view): View
     {
         $filters = $request->validated();

@@ -58,7 +58,9 @@
         @else
             @foreach ($data_article as $article)
                 <div class="article-card">
-                    <h2 class="article-title">{{ $article->title }}</h2>
+                    <h2 class="article-title">
+                        <a href="{{ route('article.show', $article->artikel_seo) }}" class="text-decoration-none text-dark">{{ $article->title }}</a>
+                    </h2>
                     <div class="article-meta">
                         <strong>Penulis:</strong> {{ $article->author }} &bull; 
                         <strong>Tanggal Terbit:</strong> {{ $article->date_published->format('d/m/Y') }}
@@ -67,16 +69,17 @@
                     <p class="article-content">
                         {{ $article->content }}
                     </p>
-                    @auth
                     <div class="article-actions">
-                        <a href="{{ route('article.edit', $article) }}" class="btn-edit">Ubah</a>
-                        <form action="{{ route('article.destroy', $article->id_article) }}" method="POST" style="margin: 0;">
-                            @csrf
-                            @method('DELETE')
-                            <button onclick="return confirm('Hapus artikel ini? Tindakan ini tidak dapat dibatalkan.')" type="submit" class="btn-delete">Hapus</button>
-                        </form>
+                        <a href="{{ route('article.show', $article->artikel_seo) }}" class="btn-edit">Baca selengkapnya</a>
+                        @auth
+                            <a href="{{ route('article.edit', $article) }}" class="btn-edit">Ubah</a>
+                            <form action="{{ route('article.destroy', $article->id_article) }}" method="POST" style="margin: 0;">
+                                @csrf
+                                @method('DELETE')
+                                <button onclick="return confirm('Hapus artikel ini? Tindakan ini tidak dapat dibatalkan.')" type="submit" class="btn-delete">Hapus</button>
+                            </form>
+                        @endauth
                     </div>
-                    @endauth
                 </div>
             @endforeach
         @endif

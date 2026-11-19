@@ -31,6 +31,8 @@ Route::get('/article', [ArticleController::class, 'index'])->name('article.index
 
 Route::get('/article/search', [ArticleController::class, 'search'])->name('article.search');
 
+Route::get('/artikel/{slug}', [ArticleController::class, 'show'])->name('article.show');
+
 Route::middleware('auth')->group(function (): void {
     Route::get('/article/create', [ArticleController::class, 'create'])->name('article.create');
 
