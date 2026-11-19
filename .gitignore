@@ -5,14 +5,17 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+/.codegraph/
 /.codex
 /.cursor/
 /.idea
 /.nova
+/.omo/
 /.phpunit.cache
 /.vscode
 /.zed
 /auth.json
+/modul/
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json
