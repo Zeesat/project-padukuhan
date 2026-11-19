@@ -15,11 +15,31 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::firstOrCreate(
+            ['email' => 'admin@padukuhan.id'],
+            [
+                'name' => 'Administrator Padukuhan',
+                'password' => bcrypt('password123'),
+                'level' => 'admin',
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'warga@padukuhan.id'],
+            [
+                'name' => 'Siti Warga RT 02',
+                'password' => bcrypt('password123'),
+                'level' => 'user',
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'budi@padukuhan.id'],
+            [
+                'name' => 'Budi Santoso',
+                'password' => bcrypt('password123'),
+                'level' => 'user',
+            ]
+        );
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\MencobaController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -40,4 +41,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/article', [ArticleController::class, 'store'])->name('article.store');
 
     Route::delete('/article/{article}', [ArticleController::class, 'destroy'])->name('article.destroy');
+});
+
+Route::middleware(['auth', 'admin'])->group(function (): void {
+    Route::resource('users', UserController::class);
 });

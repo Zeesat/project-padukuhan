@@ -4,6 +4,9 @@
         <a href="{{ route('article.index') }}" @if (request()->routeIs('article.*')) aria-current="page" @endif>Artikel</a>
         @auth
             <a href="{{ route('kegiatan.index') }}" @if (request()->routeIs('kegiatan.*')) aria-current="page" @endif>Kegiatan</a>
+            @if (Auth::user()->level === 'admin')
+                <a href="{{ route('users.index') }}" @if (request()->routeIs('users.*')) aria-current="page" @endif>Kelola Pengguna</a>
+            @endif
             <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Beranda akun</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

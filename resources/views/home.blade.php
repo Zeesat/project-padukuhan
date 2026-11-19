@@ -7,7 +7,15 @@
     <section class="account-heading">
         <p class="eyebrow">BERANDA AKUN</p>
         <h1>Selamat datang, {{ auth()->user()->name }}.</h1>
-        <p class="hint">Kelola artikel untuk menyampaikan kabar dan informasi kepada warga Padukuhan.</p>
+        <p class="mb-2">
+            Hak Akses:
+            @if (auth()->user()->level === 'admin')
+                <span class="badge bg-danger text-uppercase px-2 py-1">Administrator</span>
+            @else
+                <span class="badge bg-secondary text-uppercase px-2 py-1">Warga / Pengguna</span>
+            @endif
+        </p>
+        <p class="hint">Kelola artikel dan agenda untuk menyampaikan kabar dan informasi kepada warga Padukuhan.</p>
     </section>
     <div class="row g-4">
         <section class="col-md-7">

@@ -20,6 +20,7 @@ return [
         'name' => 'Nama lengkap',
         'email' => 'Email',
         'password' => 'Kata sandi',
+        'level' => 'Hak akses (level)',
         'nama_kegiatan' => 'Nama kegiatan',
         'deskripsi' => 'Deskripsi kegiatan',
         'lokasi' => 'Lokasi kegiatan',
