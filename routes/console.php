@@ -12,3 +12,9 @@ Artisan::command('inspire', function (): void {
 
 Schedule::command('queue:prune-failed --hours=168')->daily();
 Schedule::command('queue:prune-batches --hours=48')->daily();
+
+if (config('padukuhan.cron_queue_worker', false)) {
+    Schedule::command('queue:work --queue=high,default,broadcasts --stop-when-empty --tries=3 --timeout=30 --max-time=50')
+        ->everyMinute()
+        ->withoutOverlapping(2);
+}

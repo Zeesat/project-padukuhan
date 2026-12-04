@@ -72,4 +72,6 @@ return [
     ],
 
     'article_view_ttl_hours' => 2,
+
+    'cron_queue_worker' => (bool) env('PADUKUHAN_CRON_QUEUE_WORKER', false),
 ];
