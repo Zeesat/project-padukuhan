@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Article;
@@ -12,11 +14,14 @@ class ArticleCrudTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    private User $authorUser;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->authorUser = User::factory()->create();
+        $this->actingAs($this->authorUser);
     }
 
     private function payload(): array
@@ -33,8 +38,9 @@ class ArticleCrudTest extends TestCase
     {
         $this->post('/article', $this->payload() + ['jumlah_dibaca' => 9999])
             ->assertRedirectToRoute('article.index')
-            ->assertSessionHas('pesan', 'Artikel berhasil ditambahkan.');
+            ->assertSessionHas('success', 'Artikel berhasil ditambahkan.');
         $this->assertDatabaseHas('articles', [
+            'user_id' => $this->authorUser->id,
             'title' => 'Kerja Bakti Padukuhan',
             'date_published' => '2026-10-22 00:00:00',
             'jumlah_dibaca' => 0,
@@ -82,7 +88,10 @@ class ArticleCrudTest extends TestCase
 
     public function test_invalid_update_preserves_record_and_old_input(): void
     {
-        $article = Article::factory()->create(['title' => 'Judul Asli']);
+        $article = Article::factory()->create([
+            'user_id' => $this->authorUser->id,
+            'title' => 'Judul Asli',
+        ]);
 
         $this->from(route('article.edit', $article))
             ->put(route('article.update', $article), array_replace($this->payload(), ['author' => '']))
@@ -94,11 +103,14 @@ class ArticleCrudTest extends TestCase
 
     public function test_updates_existing_record_and_preserves_reader_count(): void
     {
-        $article = Article::factory()->create(['jumlah_dibaca' => 1234]);
+        $article = Article::factory()->create([
+            'user_id' => $this->authorUser->id,
+            'jumlah_dibaca' => 1234,
+        ]);
 
         $this->put(route('article.update', $article), $this->payload() + ['jumlah_dibaca' => 0])
             ->assertRedirectToRoute('article.index')
-            ->assertSessionHas('pesan', 'Artikel berhasil diperbarui.');
+            ->assertSessionHas('success', 'Artikel berhasil diperbarui.');
         $this->assertDatabaseHas('articles', [
             'id_article' => $article->getKey(), 'title' => 'Kerja Bakti Padukuhan',
             'date_published' => '2026-10-22 00:00:00', 'jumlah_dibaca' => 1234,
@@ -108,20 +120,37 @@ class ArticleCrudTest extends TestCase
 
     public function test_deletes_only_the_selected_article_and_flashes_success(): void
     {
-        $article = Article::factory()->create();
-        $other = Article::factory()->create();
+        $article = Article::factory()->create(['user_id' => $this->authorUser->id]);
+        $other = Article::factory()->create(['user_id' => $this->authorUser->id]);
 
         $this->delete(route('article.destroy', $article))->assertRedirectToRoute('article.index')
-            ->assertSessionHas('pesan', 'Artikel berhasil dihapus.');
+            ->assertSessionHas('success', 'Artikel berhasil dihapus.');
         $this->assertModelMissing($article);
         $this->assertModelExists($other);
+    }
+
+    public function test_resident_cannot_edit_or_delete_another_users_article_while_admin_can(): void
+    {
+        $owner = User::factory()->create();
+        $otherResident = User::factory()->create();
+        $admin = User::factory()->admin()->create();
+        $article = Article::factory()->create(['user_id' => $owner->id, 'title' => 'Artikel Milik Warga']);
+
+        $this->actingAs($otherResident)->get(route('article.edit', $article))->assertForbidden();
+        $this->actingAs($otherResident)->put(route('article.update', $article), $this->payload())->assertForbidden();
+        $this->actingAs($otherResident)->delete(route('article.destroy', $article))->assertForbidden();
+        $this->assertModelExists($article);
+
+        $this->actingAs($admin)->put(route('article.update', $article), $this->payload())->assertRedirectToRoute('article.index');
+        $this->actingAs($admin)->delete(route('article.destroy', $article))->assertRedirectToRoute('article.index');
+        $this->assertModelMissing($article);
     }
 
     public function test_missing_records_return_404_instead_of_false_success(): void
     {
         $this->get('/article/999/edit')->assertNotFound();
         $this->put('/article/999', $this->payload())->assertNotFound();
-        $this->delete('/article/999')->assertNotFound()->assertSessionMissing('pesan');
+        $this->delete('/article/999')->assertNotFound()->assertSessionMissing('success');
     }
 
     public function test_formats_dates_and_numbers_and_paginates_stably(): void

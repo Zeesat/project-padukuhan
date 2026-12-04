@@ -1,18 +1,22 @@
 @extends('layouts.auth')
 
 @section('title', 'Konfirmasi Kata Sandi')
-@section('heading', 'Konfirmasi akses akun Anda.')
-@section('description', 'Masukkan kembali kata sandi sebelum melanjutkan tindakan pada akun.')
+@section('heading', 'Konfirmasi kata sandi')
+@section('description', 'Area ini dilindungi. Masukkan kata sandi Anda sebelum melanjutkan tindakan sensitif.')
 
 @section('content')
-    <h2 id="form-title">Konfirmasi kata sandi</h2>
-    <form method="POST" action="{{ route('password.confirm.store') }}">
+    <form action="{{ route('password.confirm.store') }}" method="POST" class="form-stack">
         @csrf
-        <div class="field">
-            <label for="password">Kata sandi</label>
-            <input id="password" type="password" name="password" autocomplete="current-password" required autofocus>
-        </div>
-        <button type="submit" class="btn-submit auth-submit">Konfirmasi</button>
+
+        <x-ui.input-field
+            name="password"
+            label="Kata sandi"
+            type="password"
+            autocomplete="current-password"
+            required
+            autofocus
+        />
+
+        <x-ui.button type="submit" variant="primary" :full="true">Konfirmasi</x-ui.button>
     </form>
-    <p class="auth-footer"><a href="{{ route('home') }}">Kembali ke beranda akun</a></p>
 @endsection

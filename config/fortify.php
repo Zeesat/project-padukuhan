@@ -163,8 +163,12 @@ return [
 
     'remember' => env('FORTIFY_REMEMBER_ENABLED', true),
 
-    'features' => env('FORTIFY_REGISTRATION_ENABLED', true)
-        ? [Features::registration()]
-        : [],
+    'features' => array_values(array_filter([
+        env('FORTIFY_REGISTRATION_ENABLED', true) ? Features::registration() : null,
+        Features::resetPasswords(),
+        Features::emailVerification(),
+        Features::updateProfileInformation(),
+        Features::updatePasswords(),
+    ])),
 
 ];

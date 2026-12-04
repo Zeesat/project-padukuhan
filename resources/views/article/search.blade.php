@@ -1,11 +1,15 @@
 @extends('article.index')
 
-@section('title', 'Hasil Pencarian Artikel Padukuhan')
+@section('title', 'Hasil Pencarian Warta — ' . config('padukuhan.name'))
 
 @section('search-summary')
-    <p class="result-summary" role="status">
-        Ditemukan {{ number_format($data_article->total(), 0, ',', '.') }} artikel
-        @if ($search !== '') dengan kata kunci "{{ $search }}" @endif
-        @if ($author !== '' && $author !== 'Semua Penulis') dari penulis {{ $author }} @endif.
-    </p>
+    <div style="margin-bottom: 14px;">
+        <x-ui.status-indicator
+            :tone="$data_article->total() > 0 ? 'info' : 'warning'"
+            :label="'Ditemukan ' . number_format($data_article->total(), 0, ',', '.') . ' artikel'"
+            :description="trim(($search !== '' ? 'Kata kunci: ' . $search : '') . ($author !== '' && $author !== 'Semua Penulis' ? ' · Penulis: ' . $author : ''), ' ·')"
+            :block="true"
+            role="status"
+        />
+    </div>
 @endsection

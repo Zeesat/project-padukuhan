@@ -1,22 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
-use App\Jobs\SendLoginEmailJob;
-use App\Mail\UserLoginMail;
 use App\Models\User;
+use App\Notifications\LoginDetectedNotification;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class LoginEmailNotificationTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_logging_in_dispatches_login_email_job_and_sends_mailable_to_user(): void
+    public function test_logging_in_queues_login_detected_notification_on_high_queue_and_renders_indonesian_mail(): void
     {
-        Mail::fake();
+        Notification::fake();
 
         $user = User::factory()->create([
             'name' => 'Bagas Pratama',
@@ -31,20 +31,24 @@ class LoginEmailNotificationTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
 
-        Mail::assertSent(UserLoginMail::class, function (UserLoginMail $mail) use ($user): bool {
-            return $mail->hasTo($user->email)
-                && $mail->user->is($user)
-                && str_contains($mail->render(), 'Anda baru saja login di');
+        Notification::assertSentTo($user, LoginDetectedNotification::class, function (LoginDetectedNotification $notification) use ($user): bool {
+            $rendered = (string) $notification->toMail($user)->render();
+
+            return $notification->queue === 'high'
+                && in_array('database', $notification->via($user), true)
+                && in_array('mail', $notification->via($user), true)
+                && str_contains($rendered, 'Anda baru saja login di');
         });
     }
 
-    public function test_login_notification_is_queued_for_asynchronous_delivery(): void
+    public function test_login_notification_respects_user_mail_preference_while_keeping_database_record(): void
     {
-        Queue::fake();
+        Notification::fake();
 
         $user = User::factory()->create([
             'email' => 'warga@padukuhan.id',
             'password' => bcrypt('password123'),
+            'notify_login_email' => false,
         ]);
 
         $this->post('/login', [
@@ -52,15 +56,14 @@ class LoginEmailNotificationTest extends TestCase
             'password' => 'password123',
         ])->assertRedirect('/home');
 
-        Queue::assertPushed(SendLoginEmailJob::class, function (SendLoginEmailJob $job) use ($user): bool {
-            return $job->user->is($user);
+        Notification::assertSentTo($user, LoginDetectedNotification::class, function (LoginDetectedNotification $notification) use ($user): bool {
+            return $notification->via($user) === ['database'];
         });
     }
 
-    public function test_failed_login_attempt_does_not_send_login_email(): void
+    public function test_failed_login_attempt_does_not_dispatch_login_notification(): void
     {
-        Mail::fake();
-        Queue::fake();
+        Notification::fake();
 
         User::factory()->create([
             'email' => 'bagas@gmail.com',
@@ -72,7 +75,6 @@ class LoginEmailNotificationTest extends TestCase
             'password' => 'salah-password',
         ])->assertRedirect('/login');
 
-        Queue::assertNothingPushed();
-        Mail::assertNothingSent();
+        Notification::assertNothingSent();
     }
 }

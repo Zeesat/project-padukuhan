@@ -1,26 +1,28 @@
-@extends('layouts.article')
+@extends('layouts.public')
 
-@section('title', 'Tambah Kegiatan Padukuhan')
+@section('title', 'Tambah Kegiatan Baru — ' . config('padukuhan.name'))
 
 @section('content')
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h1 class="h3 mb-1">Tambah Kegiatan Baru</h1>
-            <p class="text-muted mb-0">Isi formulir berikut untuk mempublikasikan agenda kegiatan Padukuhan.</p>
-        </div>
-        <a href="{{ route('kegiatan.index') }}" class="btn btn-outline-secondary">
-            &larr; Kembali ke Daftar
-        </a>
-    </div>
+    <div class="reading-container">
+        <x-ui.breadcrumb :items="[
+            ['label' => 'Beranda', 'url' => route('welcome')],
+            ['label' => 'Kegiatan', 'url' => route('kegiatan.index')],
+            ['label' => 'Tambah Kegiatan Baru'],
+        ]" />
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-            <form action="{{ route('kegiatan.store') }}" method="POST" enctype="multipart/form-data" novalidate>
+        <div class="surface-panel">
+            <p class="eyebrow">AGENDA WARGA</p>
+            <h1 style="margin-top: 4px; margin-bottom: 18px;">Tambah Kegiatan Baru</h1>
+
+            <form action="{{ route('kegiatan.store') }}" method="POST" enctype="multipart/form-data" class="form-stack">
                 @csrf
                 @include('kegiatan.partials.form')
+
+                <div class="form-actions">
+                    <x-ui.button type="submit" variant="primary">Simpan Kegiatan</x-ui.button>
+                    <x-ui.button variant="secondary" :href="route('kegiatan.index')">Batal</x-ui.button>
+                </div>
             </form>
         </div>
     </div>
-</div>
 @endsection

@@ -1,27 +1,29 @@
-@extends('layouts.article')
+@extends('layouts.public')
 
-@section('title', 'Edit Kegiatan Padukuhan')
+@section('title', 'Edit Kegiatan: ' . $kegiatan->nama_kegiatan)
 
 @section('content')
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h1 class="h3 mb-1">Edit Kegiatan: {{ $kegiatan->nama_kegiatan }}</h1>
-            <p class="text-muted mb-0">Perbarui rincian, jadwal, atau foto kegiatan.</p>
-        </div>
-        <a href="{{ route('kegiatan.index') }}" class="btn btn-outline-secondary">
-            &larr; Kembali ke Daftar
-        </a>
-    </div>
+    <div class="reading-container">
+        <x-ui.breadcrumb :items="[
+            ['label' => 'Beranda', 'url' => route('welcome')],
+            ['label' => 'Kegiatan', 'url' => route('kegiatan.index')],
+            ['label' => 'Edit Kegiatan'],
+        ]" />
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-            <form action="{{ route('kegiatan.update', $kegiatan) }}" method="POST" enctype="multipart/form-data" novalidate>
+        <div class="surface-panel">
+            <p class="eyebrow">SUNTING KEGIATAN</p>
+            <h1 style="margin-top: 4px; margin-bottom: 18px;">Edit Kegiatan: {{ $kegiatan->nama_kegiatan }}</h1>
+
+            <form action="{{ route('kegiatan.update', $kegiatan) }}" method="POST" enctype="multipart/form-data" class="form-stack">
                 @csrf
                 @method('PUT')
                 @include('kegiatan.partials.form', ['kegiatan' => $kegiatan])
+
+                <div class="form-actions">
+                    <x-ui.button type="submit" variant="primary">Simpan Perubahan</x-ui.button>
+                    <x-ui.button variant="secondary" :href="route('kegiatan.index')">Batal</x-ui.button>
+                </div>
             </form>
         </div>
     </div>
-</div>
 @endsection

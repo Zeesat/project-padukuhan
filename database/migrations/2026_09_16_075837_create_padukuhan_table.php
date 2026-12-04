@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('padukuhan', function (Blueprint $table) {
-            $table->increments("id_padukuhan");
-            $table->integer("jumlah_rt");
-            $table->integer("jumlah_warga");
+            $table->increments('id_padukuhan');
+            $table->integer('jumlah_rt');
+            $table->integer('jumlah_warga');
             $table->timestamps();
         });
     }

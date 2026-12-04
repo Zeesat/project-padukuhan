@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class Article extends Model
@@ -15,6 +18,7 @@ class Article extends Model
     protected $primaryKey = 'id_article';
 
     protected $fillable = [
+        'user_id',
         'title',
         'artikel_seo',
         'author',
@@ -23,9 +27,21 @@ class Article extends Model
         'jumlah_dibaca',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
-        return ['date_published' => 'datetime', 'jumlah_dibaca' => 'integer'];
+        return [
+            'user_id' => 'integer',
+            'date_published' => 'datetime',
+            'jumlah_dibaca' => 'integer',
+        ];
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     protected static function booted(): void

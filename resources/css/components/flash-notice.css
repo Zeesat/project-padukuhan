@@ -1,0 +1,124 @@
+/* Left-Aligned Dismissible Flash Notification */
+.flash-stack {
+    position: fixed;
+    left: 24px;
+    top: 128px;
+    z-index: 80;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.flash-notice {
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) 32px;
+    align-items: start;
+    gap: 12px;
+    padding: 13px 12px 13px 14px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--flash-accent, var(--color-primary));
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.flash-notice.is-entering {
+    opacity: 0;
+    transform: translateX(-14px);
+}
+
+.flash-notice.is-leaving {
+    opacity: 0;
+    transform: translateX(-14px);
+}
+
+.flash-notice--success {
+    --flash-accent: #10B981;
+}
+
+.flash-notice--status {
+    --flash-accent: #2563EB;
+}
+
+.flash-notice--warning {
+    --flash-accent: #D4A017;
+}
+
+.flash-notice--error {
+    --flash-accent: #EF4444;
+}
+
+.flash-notice__icon {
+    color: var(--flash-accent);
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flash-notice__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    min-width: 0;
+}
+
+.flash-notice__kicker {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-slate-label);
+}
+
+.flash-notice__message {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+    word-break: break-word;
+}
+
+.flash-notice__close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--color-subtle);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-top: -4px;
+}
+
+.flash-notice__close:hover {
+    background: var(--color-surface-alt);
+    color: var(--color-ink);
+}
+
+@media (max-width: 767px) {
+    .flash-stack {
+        left: 16px;
+        right: 16px;
+        top: 102px;
+        max-width: calc(100vw - 32px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flash-notice,
+    .flash-notice.is-entering,
+    .flash-notice.is-leaving {
+        transition: none;
+        transform: none;
+    }
+}

@@ -1,42 +1,65 @@
 @extends('layouts.auth')
 
 @section('title', 'Daftar')
-@section('heading', 'Mulai berkontribusi untuk warga.')
-@section('description', 'Buat akun untuk berbagi kabar dan mengelola informasi melalui artikel Padukuhan.')
+@section('heading', 'Buat Akun Warga')
+@section('description', 'Lengkapi data berikut atau daftar cepat menggunakan akun Google terverifikasi.')
 
 @section('content')
-    <p class="eyebrow">AKUN PADUKUHAN</p>
-    <h2 id="form-title">Buat akun baru</h2>
-    <p class="hint">Lengkapi data berikut untuk mendaftar.</p>
-    <form action="{{ route('register.store') }}" method="POST">
+    <a href="{{ route('google.redirect') }}" class="btn btn--google">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Daftar dengan Google</span>
+    </a>
+
+    <div class="auth-divider"><span>atau daftar dengan email</span></div>
+
+    <form action="{{ route('register.store') }}" method="POST" class="form-stack">
         @csrf
-        <div class="field">
-            <label for="name">Nama lengkap</label>
-            <input id="name" name="name" type="text" value="{{ old('name') }}" maxlength="255" autocomplete="name" required autofocus
-                @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
-            @error('name')<p id="name-error" class="field-error">{{ $message }}</p>@enderror
-        </div>
-        <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="255" autocomplete="username" required
-                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
-            @error('email')<p id="email-error" class="field-error">{{ $message }}</p>@enderror
-        </div>
-        <div class="field">
-            <label for="password">Kata sandi</label>
-            <div class="password-field">
-                <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required aria-describedby="password-hint @error('password') password-error @enderror"
-                    @error('password') aria-invalid="true" @enderror>
-                <button type="button" class="password-toggle" data-password-target="password" aria-controls="password" aria-pressed="false">Tampilkan</button>
-            </div>
-            <p id="password-hint" class="hint password-hint">Gunakan minimal 8 karakter.</p>
-            @error('password')<p id="password-error" class="field-error">{{ $message }}</p>@enderror
-        </div>
-        <div class="field">
-            <label for="password_confirmation">Konfirmasi kata sandi</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
-        </div>
-        <button type="submit" class="btn-submit auth-submit">Daftar sekarang</button>
+
+        <x-ui.input-field
+            name="name"
+            label="Nama lengkap"
+            maxlength="255"
+            autocomplete="name"
+            required
+            autofocus
+        />
+
+        <x-ui.input-field
+            name="email"
+            label="Email"
+            type="email"
+            maxlength="255"
+            autocomplete="username"
+            required
+        />
+
+        <x-ui.input-field
+            name="password"
+            label="Kata sandi"
+            type="password"
+            minlength="8"
+            autocomplete="new-password"
+            hint="Gunakan minimal 8 karakter."
+            required
+        />
+
+        <x-ui.input-field
+            name="password_confirmation"
+            label="Konfirmasi kata sandi"
+            type="password"
+            autocomplete="new-password"
+            required
+        />
+
+        <x-ui.button type="submit" variant="primary" :full="true">Daftar sekarang</x-ui.button>
     </form>
-    <p class="auth-footer">Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a></p>
+
+    <p class="auth-footer">
+        Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a>
+    </p>
 @endsection

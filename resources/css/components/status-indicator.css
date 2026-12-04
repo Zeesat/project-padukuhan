@@ -1,0 +1,105 @@
+/* Mandatory Borderless .status-indicator Pattern */
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+
+.status-indicator--block {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+}
+
+.status-indicator--block .status-indicator__dot {
+    margin-top: 7px;
+}
+
+.status-indicator__dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--dot-color, #10B981);
+}
+
+.status-indicator--success {
+    --dot-color: #10B981;
+}
+
+.status-indicator--info {
+    --dot-color: #2563EB;
+}
+
+.status-indicator--warning {
+    --dot-color: #D4A017;
+}
+
+.status-indicator--danger {
+    --dot-color: #EF4444;
+}
+
+.status-indicator--neutral {
+    --dot-color: #64748B;
+}
+
+.status-indicator__content {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.status-indicator__label {
+    color: var(--color-slate-label);
+    font-weight: 600;
+}
+
+.status-indicator__separator {
+    color: var(--color-border-strong);
+}
+
+.status-indicator__description {
+    color: var(--color-subtle);
+    font-weight: 400;
+}
+
+/* Stack description cleanly in narrow sidebars & hero asides */
+.hero-editorial__aside .status-indicator--has-description .status-indicator__content,
+.split-content aside .status-indicator--has-description .status-indicator__content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.hero-editorial__aside .status-indicator--has-description .status-indicator__separator,
+.split-content aside .status-indicator--has-description .status-indicator__separator {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .status-indicator--has-description {
+        align-items: flex-start;
+    }
+
+    .status-indicator--has-description .status-indicator__dot {
+        margin-top: 7px;
+    }
+
+    .status-indicator--has-description .status-indicator__content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .status-indicator--has-description .status-indicator__separator {
+        display: none;
+    }
+}

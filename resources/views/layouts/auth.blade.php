@@ -3,35 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') - Padukuhan</title>
-    <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/article.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
-    <script src="{{ asset('js/auth.js') }}" defer></script>
+    <title>@yield('title', 'Autentikasi') — {{ config('padukuhan.name') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    @include('layouts.navigation')
-    <main class="auth-shell">
-        <aside class="auth-intro">
-            <p class="eyebrow">WEBSITE PADUKUHAN</p>
-            <h1>@yield('heading')</h1>
-            <p>@yield('description')</p>
-            <div class="intro-note">
-                <span class="intro-rule"></span>
-                <p>Kabar warga, kegiatan bersama, dan informasi lingkungan dalam satu tempat.</p>
-                <a href="{{ route('article.index') }}">Baca artikel Padukuhan &rarr;</a>
+<body class="auth-page">
+    <a href="#main-content" class="skip-link">Lewati ke formulir</a>
+
+    <header class="auth-topbar">
+        <div class="auth-topbar__inner">
+            <a href="{{ route('welcome') }}" class="utility-link" style="font-size: 0.875rem; font-weight: 600;">
+                <x-ui.icon name="arrow-left" :size="15" />
+                <span>Kembali ke Portal {{ config('padukuhan.name') }}</span>
+            </a>
+            <span class="subtle-text" style="font-size: 0.8rem;">Layanan Akun Warga</span>
+        </div>
+    </header>
+
+    <x-ui.flash-notice />
+
+    <main id="main-content" class="auth-main">
+        <section class="auth-card" aria-labelledby="auth-heading">
+            <div class="auth-card__brand">
+                <img
+                    src="{{ asset('images/mancokuto-emblem.png') }}"
+                    alt="Lambang {{ config('padukuhan.name') }}"
+                    class="auth-card__emblem"
+                    width="48"
+                    height="60"
+                >
+                <div>
+                    <p class="eyebrow">{{ config('padukuhan.name') }}</p>
+                    <h1 id="auth-heading" style="font-size: 1.45rem; margin-top: 4px;">@yield('heading')</h1>
+                    @hasSection('description')
+                        <p class="muted-text" style="font-size: 0.88rem; margin-top: 4px;">@yield('description')</p>
+                    @endif
+                </div>
             </div>
-        </aside>
-        <section class="auth-card" aria-labelledby="form-title">
-            @if (session('status'))
-                <div class="notice notice-success" role="status">{{ session('status') }}</div>
-            @endif
+
             @if ($errors->any())
-                <div class="notice notice-error" role="alert">
-                    <strong>Periksa kembali isian Anda.</strong>
-                    <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                <div style="margin-bottom: 16px;">
+                    <x-ui.status-indicator
+                        tone="danger"
+                        label="Periksa kembali isian Anda"
+                        :description="$errors->first()"
+                        :block="true"
+                        role="alert"
+                    />
                 </div>
             @endif
+
             @yield('content')
         </section>
     </main>

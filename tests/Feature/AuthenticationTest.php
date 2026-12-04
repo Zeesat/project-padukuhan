@@ -1,12 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Article;
 use App\Models\User;
+use App\Notifications\QueuedResetPasswordNotification;
+use App\Notifications\QueuedVerifyEmailNotification;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -19,7 +24,8 @@ class AuthenticationTest extends TestCase
         Article::factory()->create();
 
         $this->get('/')->assertOk()->assertSee('Baca artikel');
-        $this->get('/article')->assertOk()->assertSee('Masuk untuk mengelola')
+        $this->get('/article')->assertOk()
+            ->assertDontSee('Masuk untuk mengelola')
             ->assertDontSee('Tambah Artikel')->assertDontSee('>Hapus<', false);
         $this->get('/article/search?search=tidak-ada')->assertOk()->assertSee('Data tidak ditemukan');
     }
@@ -39,8 +45,10 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_registration_stores_hashed_password_and_opens_personal_home(): void
+    public function test_registration_stores_hashed_password_dispatches_verification_and_opens_home(): void
     {
+        Notification::fake();
+
         $this->post('/register', [
             'name' => 'Warga Padukuhan',
             'email' => 'WARGA@example.test',
@@ -53,6 +61,11 @@ class AuthenticationTest extends TestCase
         $this->assertTrue(Hash::check('KataSandiAman9', $user->password));
         $this->assertNotSame('KataSandiAman9', $user->password);
         $this->assertAuthenticatedAs($user);
+
+        Notification::assertSentTo($user, QueuedVerifyEmailNotification::class, function (QueuedVerifyEmailNotification $notification): bool {
+            return $notification->queue === 'high';
+        });
+
         $this->get('/home')->assertOk()->assertSee('Selamat datang, Warga Padukuhan.')
             ->assertSee('Keluar')->assertSee('Kelola artikel');
     }
@@ -127,6 +140,23 @@ class AuthenticationTest extends TestCase
         }
     }
 
+    public function test_sso_only_null_password_account_gets_clear_indonesian_message_on_password_login(): void
+    {
+        $ssoUser = User::factory()->create([
+            'email' => 'sso-warga@example.test',
+            'google_id' => 'google-sso-only-1',
+            'password' => null,
+        ]);
+
+        $this->from('/login')->post('/login', [
+            'email' => $ssoUser->email,
+            'password' => 'sembarang123',
+        ])->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => 'Akun ini terdaftar melalui Google SSO dan belum memiliki kata sandi lokal. Silakan masuk menggunakan tombol Google atau atur kata sandi melalui menu Lupa Kata Sandi.']);
+
+        $this->assertGuest();
+    }
+
     public function test_login_attempts_are_limited_per_email_and_ip(): void
     {
         for ($attempt = 0; $attempt < 5; $attempt++) {
@@ -175,11 +205,24 @@ class AuthenticationTest extends TestCase
         $this->get('/user/confirm-password')->assertOk()->assertSee('Konfirmasi kata sandi');
     }
 
-    public function test_disabled_password_reset_and_two_factor_routes_are_unavailable(): void
+    public function test_password_reset_is_enabled_and_queues_localized_email_while_two_factor_stays_disabled(): void
     {
-        $this->get('/forgot-password')->assertNotFound();
-        $this->post('/forgot-password', ['email' => 'warga@example.test'])->assertNotFound();
+        Notification::fake();
+
+        $user = User::factory()->create(['email' => 'pemulihan@example.test']);
+
+        $this->get('/login')->assertOk()->assertSee('Lupa kata sandi?');
+        $this->get('/forgot-password')->assertOk()->assertSee('Atur Ulang Kata Sandi');
         $this->get('/two-factor-challenge')->assertNotFound();
-        $this->get('/login')->assertOk()->assertDontSee('Lupa kata sandi');
+
+        $this->post('/forgot-password', ['email' => 'pemulihan@example.test'])
+            ->assertRedirect();
+
+        Notification::assertSentTo($user, QueuedResetPasswordNotification::class, function (QueuedResetPasswordNotification $notification) use ($user): bool {
+            $rendered = $notification->toMail($user)->render();
+
+            return $notification->queue === 'high'
+                && str_contains((string) $rendered, 'Atur Ulang Kata Sandi');
+        });
     }
 }

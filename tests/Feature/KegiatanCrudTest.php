@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Kegiatan;
@@ -13,9 +15,12 @@ class KegiatanCrudTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_guest_is_redirected_to_login_for_kegiatan_routes(): void
+    public function test_guest_can_view_public_kegiatan_but_is_redirected_on_write_routes(): void
     {
-        $this->get('/kegiatan')->assertRedirect('/login');
+        $kegiatan = Kegiatan::factory()->create(['nama_kegiatan' => 'Gotong Royong RT 01']);
+
+        $this->get('/kegiatan')->assertOk()->assertSee('Gotong Royong RT 01');
+        $this->get(route('kegiatan.show', $kegiatan->slug))->assertOk()->assertSee('Gotong Royong RT 01');
         $this->get('/kegiatan/create')->assertRedirect('/login');
         $this->post('/kegiatan', [])->assertRedirect('/login');
     }
@@ -23,7 +28,8 @@ class KegiatanCrudTest extends TestCase
     public function test_authenticated_user_can_view_index_page(): void
     {
         $user = User::factory()->create();
-        $kegiatan = Kegiatan::factory()->create([
+        Kegiatan::factory()->create([
+            'user_id' => $user->id,
             'nama_kegiatan' => 'Posyandu Mawar RT 01',
         ]);
 
@@ -31,7 +37,7 @@ class KegiatanCrudTest extends TestCase
             ->get(route('kegiatan.index'))
             ->assertOk()
             ->assertViewIs('kegiatan.index')
-            ->assertSee('Daftar Kegiatan Padukuhan')
+            ->assertSee('Agenda Kegiatan Warga')
             ->assertSee('Posyandu Mawar RT 01');
     }
 
@@ -66,25 +72,28 @@ class KegiatanCrudTest extends TestCase
         ]);
 
         $response->assertRedirectToRoute('kegiatan.index')
-            ->assertSessionHas('success', 'Kegiatan berhasil ditambahkan');
+            ->assertSessionHas('success', 'Kegiatan berhasil ditambahkan.');
 
         $kegiatan = Kegiatan::first();
         $this->assertNotNull($kegiatan);
+        $this->assertSame($user->id, $kegiatan->user_id);
+        $this->assertSame('pentas-seni-padukuhan', $kegiatan->slug);
         $this->assertSame('Pentas Seni Padukuhan', $kegiatan->nama_kegiatan);
         $this->assertNotNull($kegiatan->foto);
 
         Storage::disk('public')->assertExists($kegiatan->foto);
     }
 
-    public function test_authenticated_user_can_view_show_and_edit_page(): void
+    public function test_authenticated_owner_can_view_show_and_edit_page(): void
     {
         $user = User::factory()->create();
         $kegiatan = Kegiatan::factory()->create([
+            'user_id' => $user->id,
             'nama_kegiatan' => 'Rapat Kerja Warga',
         ]);
 
         $this->actingAs($user)
-            ->get(route('kegiatan.show', $kegiatan))
+            ->get(route('kegiatan.show', $kegiatan->slug))
             ->assertOk()
             ->assertViewIs('kegiatan.show')
             ->assertSee('Rapat Kerja Warga');
@@ -96,13 +105,22 @@ class KegiatanCrudTest extends TestCase
             ->assertSee('Edit Kegiatan: Rapat Kerja Warga');
     }
 
-    public function test_authenticated_user_can_update_kegiatan(): void
+    public function test_authenticated_owner_can_update_kegiatan_and_other_user_is_forbidden(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
-        $kegiatan = Kegiatan::factory()->create();
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $kegiatan = Kegiatan::factory()->create(['user_id' => $owner->id]);
 
-        $response = $this->actingAs($user)->put(route('kegiatan.update', $kegiatan), [
+        $this->actingAs($other)->put(route('kegiatan.update', $kegiatan), [
+            'nama_kegiatan' => 'Diubah Orang Lain',
+            'deskripsi' => 'Tidak sah',
+            'lokasi' => 'Lokasi',
+            'penyelenggara' => 'Panitia',
+            'jenis_kegiatan' => 'Gotong Royong',
+        ])->assertForbidden();
+
+        $response = $this->actingAs($owner)->put(route('kegiatan.update', $kegiatan), [
             'nama_kegiatan' => 'Nama Kegiatan Diperbarui',
             'deskripsi' => 'Deskripsi diperbarui',
             'lokasi' => 'Lokasi Baru',
@@ -113,12 +131,12 @@ class KegiatanCrudTest extends TestCase
         ]);
 
         $response->assertRedirectToRoute('kegiatan.index')
-            ->assertSessionHas('success', 'Kegiatan berhasil diperbarui');
+            ->assertSessionHas('success', 'Kegiatan berhasil diperbarui.');
 
         $this->assertSame('Nama Kegiatan Diperbarui', $kegiatan->fresh()->nama_kegiatan);
     }
 
-    public function test_authenticated_user_can_delete_kegiatan_and_its_photo(): void
+    public function test_authenticated_owner_can_delete_kegiatan_and_its_photo(): void
     {
         Storage::fake('public');
         $user = User::factory()->create();
@@ -126,13 +144,16 @@ class KegiatanCrudTest extends TestCase
         $file = UploadedFile::fake()->image('kegiatan.png');
         $path = $file->store('kegiatan', 'public');
 
-        $kegiatan = Kegiatan::factory()->create(['foto' => $path]);
+        $kegiatan = Kegiatan::factory()->create([
+            'user_id' => $user->id,
+            'foto' => $path,
+        ]);
         Storage::disk('public')->assertExists($path);
 
         $response = $this->actingAs($user)->delete(route('kegiatan.destroy', $kegiatan));
 
         $response->assertRedirectToRoute('kegiatan.index')
-            ->assertSessionHas('success', 'Kegiatan berhasil dihapus');
+            ->assertSessionHas('success', 'Kegiatan berhasil dihapus.');
 
         $this->assertModelMissing($kegiatan);
         Storage::disk('public')->assertMissing($path);

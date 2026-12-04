@@ -1,91 +1,86 @@
-@extends('layouts.article')
+@extends('layouts.public')
 
-@section('title', 'Daftar Kegiatan Padukuhan')
+@section('title', 'Agenda Kegiatan — ' . config('padukuhan.name'))
+@section('meta_description', 'Jadwal kegiatan warga, gotong royong, posyandu, dan musyawarah di Padukuhan Mancokuto.')
 
 @section('content')
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <div>
-            <h1 class="h2 mb-1">Daftar Kegiatan Padukuhan</h1>
-            <p class="text-muted mb-0">Kelola dan publikasikan seluruh agenda serta kegiatan warga lingkungan kita.</p>
+    <x-ui.breadcrumb :items="[
+        ['label' => 'Beranda', 'url' => route('welcome')],
+        ['label' => 'Kegiatan'],
+    ]" />
+
+    <div class="page-header">
+        <div class="page-header__lead">
+            <h1>Agenda Kegiatan Warga</h1>
+            <p class="muted-text">Jadwal kegiatan mendatang, dokumentasi pelaksanaan, lokasi, penyelenggara, serta informasi anggaran yang disetujui.</p>
         </div>
-        <a href="{{ route('kegiatan.create') }}" class="btn btn-success">
-            + Tambah Kegiatan
-        </a>
+
+        @auth
+            <div class="page-header__actions">
+                <x-ui.button variant="primary" :href="route('kegiatan.create')">
+                    <x-ui.icon name="plus" :size="16" />
+                    <span>Tambah Kegiatan</span>
+                </x-ui.button>
+            </div>
+        @endauth
     </div>
 
-    @if($kegiatans->isEmpty())
-        <div class="card border-0 shadow-sm text-center py-5">
-            <div class="card-body">
-                <p class="text-muted fs-5 mb-3">Belum ada data kegiatan Padukuhan.</p>
-                <a href="{{ route('kegiatan.create') }}" class="btn btn-primary">
-                    Buat Kegiatan Pertama
-                </a>
-            </div>
+    <div class="segmented-bar">
+        <div class="segmented-tabs" role="tablist" aria-label="Filter waktu kegiatan">
+            <a href="{{ route('kegiatan.index', array_filter(['search' => $filter->search, 'category' => $filter->category, 'tab' => 'all'])) }}"
+               class="segmented-tab {{ $filter->tab === 'all' ? 'is-active' : '' }}">
+                Semua Agenda
+            </a>
+            <a href="{{ route('kegiatan.index', array_filter(['search' => $filter->search, 'category' => $filter->category, 'tab' => 'upcoming'])) }}"
+               class="segmented-tab {{ $filter->tab === 'upcoming' ? 'is-active' : '' }}">
+                Akan Datang
+            </a>
+            <a href="{{ route('kegiatan.index', array_filter(['search' => $filter->search, 'category' => $filter->category, 'tab' => 'past'])) }}"
+               class="segmented-tab {{ $filter->tab === 'past' ? 'is-active' : '' }}">
+                Sudah Terlaksana
+            </a>
         </div>
+    </div>
+
+    <x-ui.search-bar
+        :action="route('kegiatan.index')"
+        :search="$filter->search"
+        placeholder="Cari nama kegiatan, lokasi, atau penyelenggara..."
+        :reset-url="($filter->search !== '' || $filter->category !== '' || $filter->tab !== 'all') ? route('kegiatan.index') : null"
+    >
+        <input type="hidden" name="tab" value="{{ $filter->tab }}">
+        <div class="field" style="min-width: 220px;">
+            <label for="category-filter" class="field__label">Kategori</label>
+            <select id="category-filter" name="category" class="field__control">
+                <option value="">Semua Kategori</option>
+                @foreach (array_unique(array_merge(config('padukuhan.kegiatan_categories', []), $categories->all())) as $cat)
+                    <option value="{{ $cat }}" @selected($filter->category === $cat)>{{ $cat }}</option>
+                @endforeach
+            </select>
+        </div>
+    </x-ui.search-bar>
+
+    @if ($kegiatans->isEmpty())
+        <x-ui.empty-state
+            icon="calendar-days"
+            title="Belum ada data kegiatan Padukuhan."
+            description="Tidak ada agenda kegiatan yang cocok dengan filter saat ini."
+        >
+            @auth
+                <x-ui.button variant="primary" :href="route('kegiatan.create')">Buat Kegiatan Pertama</x-ui.button>
+            @endauth
+        </x-ui.empty-state>
     @else
-        <!-- Tampilan Bootstrap Cards (Sesuai Latihan Modul) -->
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
-            @foreach($kegiatans as $kegiatan)
-                <div class="col">
-                    <div class="card h-100 shadow-sm border-0 overflow-hidden">
-                        @if($kegiatan->foto)
-                            <img src="{{ asset('storage/' . $kegiatan->foto) }}"
-                                 alt="{{ $kegiatan->nama_kegiatan }}"
-                                 class="card-img-top"
-                                 style="height: 190px; object-fit: cover;">
-                        @else
-                            <div class="bg-light d-flex align-items-center justify-content-center text-muted"
-                                 style="height: 190px;">
-                                <span>Tidak ada foto</span>
-                            </div>
-                        @endif
-
-                        <div class="card-body d-flex flex-column">
-                            <div class="mb-2">
-                                <span class="badge bg-primary">{{ $kegiatan->jenis_kegiatan }}</span>
-                            </div>
-
-                            <h5 class="card-title mb-2">
-                                <a href="{{ route('kegiatan.show', $kegiatan) }}" class="text-decoration-none text-dark">
-                                    {{ $kegiatan->nama_kegiatan }}
-                                </a>
-                            </h5>
-
-                            <p class="card-text text-muted small mb-3 flex-grow-1">
-                                {{ \Illuminate\Support\Str::limit($kegiatan->deskripsi, 100) }}
-                            </p>
-
-                            <ul class="list-unstyled small text-muted mb-3 border-top pt-2">
-                                <li><strong>Lokasi:</strong> {{ $kegiatan->lokasi }}</li>
-                                <li><strong>Penyelenggara:</strong> {{ $kegiatan->penyelenggara }}</li>
-                                <li><strong>Tanggal:</strong> {{ $kegiatan->tanggal_kegiatan ? $kegiatan->tanggal_kegiatan->format('d/m/Y') : '-' }}</li>
-                                @if($kegiatan->anggaran)
-                                    <li><strong>Anggaran:</strong> Rp {{ number_format($kegiatan->anggaran, 0, ',', '.') }}</li>
-                                @endif
-                            </ul>
-
-                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                <a href="{{ route('kegiatan.show', $kegiatan) }}" class="btn btn-outline-primary btn-sm">
-                                    Detail
-                                </a>
-                                <div class="d-flex gap-1">
-                                    <a href="{{ route('kegiatan.edit', $kegiatan) }}" class="btn btn-warning btn-sm">
-                                        Edit
-                                    </a>
-                                    <form action="{{ route('kegiatan.destroy', $kegiatan) }}" method="POST"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus kegiatan ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="editorial-list">
+            @foreach ($kegiatans as $kegiatan)
+                <x-ui.kegiatan-row
+                    :kegiatan="$kegiatan"
+                    :show-actions="true"
+                    :show-fallback-thumb="$loop->first && $kegiatans->currentPage() === 1"
+                />
             @endforeach
         </div>
+
+        <x-ui.pagination :paginator="$kegiatans" />
     @endif
-</div>
 @endsection
