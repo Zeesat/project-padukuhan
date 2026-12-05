@@ -23,13 +23,21 @@ cd "$APP_DIR"
 echo "==> Installing Composer dependencies (production)..."
 composer install --no-dev --optimize-autoloader --no-interaction
 
-echo "==> Building Vite frontend assets with Hostinger alt-nodejs22..."
-if [ -f /opt/alt/alt-nodejs22/enable ]; then
-    # shellcheck disable=SC1091
-    source /opt/alt/alt-nodejs22/enable
+if [ "${FORCE_NPM_BUILD:-0}" = "1" ] || [ ! -f "$APP_DIR/public/build/manifest.json" ]; then
+    echo "==> Building Vite frontend assets with Hostinger alt-nodejs22 (single-threaded for CageFS)..."
+    if [ -f /opt/alt/alt-nodejs22/enable ]; then
+        # shellcheck disable=SC1091
+        source /opt/alt/alt-nodejs22/enable
+    fi
+    export RAYON_NUM_THREADS=1
+    export TOKIO_WORKER_THREADS=1
+    export UV_THREADPOOL_SIZE=1
+    export NODE_OPTIONS="--max-old-space-size=512"
+    npm ci
+    npm run build
+else
+    echo "==> Using pre-built Vite assets from public/build/ (set FORCE_NPM_BUILD=1 to rebuild on server)..."
 fi
-npm ci
-npm run build
 
 echo "==> Syncing public assets into $PUBLIC_HTML..."
 mkdir -p "$PUBLIC_HTML"
